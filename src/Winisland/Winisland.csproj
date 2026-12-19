@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>Winisland.Program</StartupObject>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/Winisland.ico</ApplicationIcon>
+    <AssemblyName>Winisland</AssemblyName>
+    <Version>0.7.0</Version>
+    <WinislandPrivateBuild Condition="'$(WinislandPrivateBuild)' == ''">false</WinislandPrivateBuild>
+    <SpotifyClientId Condition="'$(SpotifyClientId)' == ''">$(WINISLAND_SPOTIFY_CLIENT_ID)</SpotifyClientId>
+    <SpotifyClientId Condition="'$(SpotifyClientId)' == ''">990d5c6cc850485588e6518a5a7e3a24</SpotifyClientId>
+    <RepositoryUrl>https://github.com/6fmh/winisland</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Authors>6fmh</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>A quiet little space at the top of your Windows desktop.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="WinislandPrivateBuild" Value="$(WinislandPrivateBuild)" />
+    <AssemblyMetadata Include="SpotifyClientId" Value="$(SpotifyClientId)" />
+  </ItemGroup>
+  <Target Name="ValidateSpotifyRegistration" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(SpotifyClientId)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(SpotifyClientId)', '^[a-fA-F0-9]{32}$'))" Text="SpotifyClientId must be a 32-character public Spotify app Client ID. Never supply a client secret." />
+  </Target>
+  <ItemGroup><Resource Include="Assets/Winisland.png" /></ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <None Include="../../LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses/Winisland-LICENSE.txt" />
+    <None Include="../../licenses/*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses/%(Filename)%(Extension)" />
+    <None Update="Assets/Fonts/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses/Inter-LICENSE.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="Assets/BrowserExtension/**/*" />
+    <Content Include="Assets/BrowserExtension/**/*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="browser-extension/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="NAudio.Wasapi" Version="2.3.0" /></ItemGroup>
+  <ItemGroup><PackageReference Include="System.Management" Version="8.0.0" /></ItemGroup>
+</Project>

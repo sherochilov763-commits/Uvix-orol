@@ -1,0 +1,31 @@
+name: UVIX Orol build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish self-contained exe
+        shell: pwsh
+        run: |
+          dotnet publish src/Winisland/Winisland.csproj -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+            -o out/UVIX-Orol
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+          Copy-Item LICENSE out/UVIX-Orol/LICENSE-Winisland.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UVIX-Orol-win-x64
+          path: out/UVIX-Orol
