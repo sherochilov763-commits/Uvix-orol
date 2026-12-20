@@ -43,8 +43,8 @@ public partial class NotchWindow
         UpdateStatus.Foreground = (Brush)FindResource(_updates?.State == UpdateState.Error ? "UpdateError" : "Muted");
         UpdateTab.Visibility = available || _showUpdateTab ? Visibility.Visible : Visibility.Collapsed;
         UpdateBadge.Visibility = available ? Visibility.Visible : Visibility.Collapsed;
-        UpdateTab.ToolTip = available ? $"Winisland {_updates!.AvailableVersion} is available · Ctrl+7" : "Software update · Ctrl+7";
-        AutomationProperties.SetName(UpdateTab, available ? $"Update to Winisland {_updates!.AvailableVersion}" : "Software update");
+        UpdateTab.ToolTip = available ? $"Версия {_updates!.AvailableVersion} — доступно обновление · Ctrl+7" : "Обновление · Ctrl+7";
+        AutomationProperties.SetName(UpdateTab, available ? $"Обновить до {_updates!.AvailableVersion}" : "Обновление");
         if (heightChanged && _selectedTab == "updates")
         {
             UpdateExpandedLayout();
@@ -52,7 +52,7 @@ public partial class NotchWindow
         }
         if (!_expanded && available)
         {
-            AutomationProperties.SetName(CompactActivity, "Winisland update available. Open the Software update tab to install.");
+            AutomationProperties.SetName(CompactActivity, "Доступно обновление. Откройте вкладку «Обновление».");
             AutomationProperties.SetLiveSetting(CompactActivity, AutomationLiveSetting.Polite);
         }
         else if (!available)
@@ -93,7 +93,7 @@ public partial class NotchWindow
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             Log.Error("Open update release link", ex);
-            const string message = "Couldn't open your browser. Please try again.";
+            const string message = "Не удалось открыть браузер. Попробуйте ещё раз.";
             UpdateStatus.SetCurrentValue(System.Windows.Controls.TextBlock.TextProperty, message);
             UpdateStatus.SetCurrentValue(AutomationProperties.NameProperty, message);
             UpdateStatus.Foreground = (Brush)FindResource("UpdateError");

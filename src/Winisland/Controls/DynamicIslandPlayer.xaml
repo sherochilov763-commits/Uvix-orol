@@ -5,7 +5,7 @@
  Height="{x:Static controls:DynamicIslandMetrics.ExpandedHeight}"
  FontFamily="{StaticResource UiFont}" Foreground="White"
  UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
- AutomationProperties.Name="Dynamic Island music player">
+ AutomationProperties.Name="Музыкальный плеер Dynamic Island">
  <UserControl.Resources>
   <ResourceDictionary>
    <ResourceDictionary.MergedDictionaries>
@@ -52,9 +52,9 @@
     </Grid>
    </Border>
    <StackPanel Grid.Column="2" VerticalAlignment="Center">
-    <TextBlock x:Name="TrackTitle" Text="Ready when you are" FontSize="15" FontWeight="SemiBold"
+    <TextBlock x:Name="TrackTitle" Text="Готово к работе" FontSize="15" FontWeight="SemiBold"
      TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-    <TextBlock x:Name="TrackArtist" Text="Play music in your favorite app" FontSize="13" FontWeight="Medium"
+    <TextBlock x:Name="TrackArtist" Text="Включите музыку в любимом приложении" FontSize="13" FontWeight="Medium"
      Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
    </StackPanel>
    <controls:AudioBars x:Name="PlaybackBars" Grid.Column="4" Width="26" Height="22"
@@ -69,8 +69,8 @@
    </Grid.ColumnDefinitions>
    <controls:ScrubSlider x:Name="SeekSlider" Grid.Column="1" Style="{StaticResource ScrubSliderStyle}"
     Height="22" VerticalAlignment="Center" Margin="-4,0" Minimum="0" Maximum="1" IsEnabled="False"
-    AutomationProperties.Name="Dynamic Island playback position"
-    AutomationProperties.HelpText="Drag to preview a time and release to seek. Scroll changes position by five seconds; Shift-scroll and arrow keys change it by one second."/>
+    AutomationProperties.Name="Позиция воспроизведения"
+    AutomationProperties.HelpText="Тяните для предпросмотра, отпустите для перехода. Колесо — на 5 секунд, Shift+колесо и стрелки — на 1 секунду."/>
    <TextBlock x:Name="ElapsedLabel" Text="0:00" FontSize="11" FontWeight="Medium" Foreground="#99FFFFFF"
     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Typography.NumeralAlignment="Tabular" IsHitTestVisible="False"/>
    <TextBlock x:Name="RemainingLabel" Grid.Column="2" Text="−0:00" FontSize="11" FontWeight="Medium" Foreground="#99FFFFFF"
@@ -79,8 +79,8 @@
   </Grid>
   <Grid Grid.Row="2">
    <Button x:Name="MenuButton" Style="{StaticResource IslandMenuButton}" HorizontalAlignment="Right"
-    VerticalAlignment="Center" Margin="0,0,-7,0" Click="OnMenuClick" ToolTip="More Winisland controls"
-    AutomationProperties.Name="Open Winisland controls">
+    VerticalAlignment="Center" Margin="0,0,-7,0" Click="OnMenuClick" ToolTip="Ещё"
+    AutomationProperties.Name="Открыть управление">
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
      <Ellipse Width="3" Height="3" Fill="#99FFFFFF"/>
      <Ellipse Width="3" Height="3" Fill="#99FFFFFF" Margin="3,0"/>
@@ -89,15 +89,15 @@
    </Button>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
     <Button x:Name="PreviousButton" Style="{StaticResource IslandTransportButton}" IsEnabled="False"
-     Click="OnPreviousClick" ToolTip="Previous track" AutomationProperties.Name="Previous track">
+     Click="OnPreviousClick" ToolTip="Предыдущий трек" AutomationProperties.Name="Предыдущий трек">
      <controls:NotchIcon Kind="Previous" Width="30" Height="26"/>
     </Button>
     <Button x:Name="PlayButton" Style="{StaticResource IslandTransportButton}" Width="64" IsEnabled="False"
-     Click="OnPlayClick" ToolTip="Play or pause" AutomationProperties.Name="Play or pause">
+     Click="OnPlayClick" ToolTip="Воспроизвести или пауза" AutomationProperties.Name="Воспроизвести или пауза">
      <controls:NotchIcon x:Name="PlayGlyph" Kind="Play" Width="29" Height="29"/>
     </Button>
     <Button x:Name="NextButton" Style="{StaticResource IslandTransportButton}" IsEnabled="False"
-     Click="OnNextClick" ToolTip="Next track" AutomationProperties.Name="Next track">
+     Click="OnNextClick" ToolTip="Следующий трек" AutomationProperties.Name="Следующий трек">
      <controls:NotchIcon Kind="Next" Width="30" Height="26"/>
     </Button>
    </StackPanel>

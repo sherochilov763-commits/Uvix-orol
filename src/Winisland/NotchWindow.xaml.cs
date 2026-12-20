@@ -162,7 +162,7 @@ public partial class NotchWindow : Window
         {
             var openHotkey = NativeMethods.RegisterHotKey(handle, 1, 0x4003, 0x4E); // Ctrl + Alt + N, no repeat
             var settingsHotkey = NativeMethods.RegisterHotKey(handle, 2, 0x4003, 0x53);
-            if (!openHotkey || !settingsHotkey) Notification?.Invoke(this, "A keyboard shortcut is already in use. The notch and tray controls still work.");
+            if (!openHotkey || !settingsHotkey) Notification?.Invoke(this, "Сочетание клавиш уже занято. Остров и значок в трее работают.");
         }
         NativeMethods.PositionOverlay(this, _settings.Current.MonitorDevice);
         _fullscreenWatcher = new FullscreenWatcher(Dispatcher, handle, UpdateFullscreenVisibility,
@@ -255,11 +255,11 @@ public partial class NotchWindow : Window
         MaintainOverlayVisibility();
         var battery = NativeMethods.GetBattery();
         if (_lastBattery is not null && battery.PluggedIn != _lastBattery.PluggedIn && battery.HasBattery)
-            ShowHud(battery.PluggedIn ? "Power connected" : "On battery", NotchIconKind.Battery, battery.Percent ?? 0, battery.Percent is { } percent ? $"{percent}%" : "—");
+            ShowHud(battery.PluggedIn ? "Питание подключено" : "От батареи", NotchIconKind.Battery, battery.Percent ?? 0, battery.Percent is { } percent ? $"{percent}%" : "—");
         _lastBattery = battery;
         BatteryStatus.Visibility = battery.HasBattery && !(_expanded && _deviceConnection is not null) ? Visibility.Visible : Visibility.Collapsed;
         BatteryLabel.Text = battery.Percent is { } p ? $"{p}%" : "";
-        BatteryStatus.ToolTip = battery.Charging ? "Charging" : battery.PluggedIn ? "Power connected" : "On battery";
+        BatteryStatus.ToolTip = battery.Charging ? "Заряжается" : battery.PluggedIn ? "Питание подключено" : "От батареи";
         BatteryGlyph.Kind = battery.Charging ? NotchIconKind.ChargingBattery : NotchIconKind.Battery;
         BatteryGlyph.BatteryLevel = battery.Percent ?? 0;
     }
@@ -349,7 +349,7 @@ public partial class NotchWindow : Window
         if (audio != _lastAudio)
         {
             if (showHud && _lastAudio is { Available: true } && audio.Available && audio.Source == _lastAudio.Source && !_expanded && _settings.Current.ShowVolumeHud)
-                ShowHud(audio.Muted ? "Player muted" : "Player volume", audio.Muted ? NotchIconKind.MutedSpeaker : NotchIconKind.Speaker, audio.Volume, audio.Muted ? "Off" : $"{audio.Volume:0}%");
+                ShowHud(audio.Muted ? "Звук плеера выключен" : "Громкость плеера", audio.Muted ? NotchIconKind.MutedSpeaker : NotchIconKind.Speaker, audio.Volume, audio.Muted ? "Выкл." : $"{audio.Volume:0}%");
             _lastAudio = audio;
             _updatingVolume = true;
             // Player readbacks must not pull an active drag away from its pointer.
@@ -360,17 +360,17 @@ public partial class NotchWindow : Window
             VolumeSlider.LargeChange = Math.Max(5, audio.Step);
             VolumeGlyph.Kind = audio.Muted ? NotchIconKind.MutedSpeaker : NotchIconKind.Speaker;
             VolumeGlyph.SoundLevel = audio.Volume;
-            MuteButton.ToolTip = audio.Available ? (audio.Muted ? "Unmute player" : "Mute player") : audio.ConnectionHint;
+            MuteButton.ToolTip = audio.Available ? (audio.Muted ? "Включить звук плеера" : "Выключить звук плеера") : audio.ConnectionHint;
             VolumeSlider.ToolTip = audio.Available ? $"{audio.Player} volume · {audio.Volume:0}%"
                 + (audio.Step > 2 ? $" · {audio.Step:0.#}% steps" : "") : audio.ConnectionHint;
             PlayerVolumeControls.Visibility = audio.Available || !_media.Current.HasSession ? Visibility.Visible : Visibility.Collapsed;
             PlayerConnectionHint.Visibility = !audio.Available && _media.Current.HasSession ? Visibility.Visible : Visibility.Collapsed;
             PlayerConnectionHint.Content = !string.IsNullOrWhiteSpace(audio.ConnectionAction) ? audio.ConnectionAction
                 : _media.Current.Source.Contains("spotify", StringComparison.OrdinalIgnoreCase)
-                ? "Reconnect Spotify controls" : BrowserVolumeBridge.IsBrowserSource(_media.Current.Source)
-                    ? "Connect browser for player volume" : "Player volume unavailable";
+                ? "Переподключить Spotify" : BrowserVolumeBridge.IsBrowserSource(_media.Current.Source)
+                    ? "Подключить браузер для громкости плеера" : "Громкость плеера недоступна";
             PlayerConnectionHint.ToolTip = audio.ConnectionHint;
-            System.Windows.Automation.AutomationProperties.SetName(MuteButton, audio.Muted ? "Unmute player" : "Mute player");
+            System.Windows.Automation.AutomationProperties.SetName(MuteButton, audio.Muted ? "Включить звук плеера" : "Выключить звук плеера");
             _updatingVolume = false;
         }
     }
@@ -642,7 +642,7 @@ public partial class NotchWindow : Window
         if (!audio.Available) return;
         var step = audio.TargetId.StartsWith("spotify-api:", StringComparison.Ordinal) ? 1 : Math.Max(2, audio.Step);
         var volume = Math.Clamp(audio.Volume + Math.Sign(e.Delta) * step, 0, 100);
-        if (_playerVolume.SetVolume(volume) && _settings.Current.ShowVolumeHud) ShowHud("Player volume", NotchIconKind.Speaker, volume, $"{volume:0}%");
+        if (_playerVolume.SetVolume(volume) && _settings.Current.ShowVolumeHud) ShowHud("Громкость плеера", NotchIconKind.Speaker, volume, $"{volume:0}%");
         RefreshAudio(false);
         e.Handled = true;
     }
@@ -668,7 +668,7 @@ public partial class NotchWindow : Window
         CompactBars.Visibility = activity && !uploading && !update && _media.Current.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
         CompactLabel.Visibility = activity && (uploading || update || _focus.IsStarted && CompactBars.Visibility != Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
         CompactLabel.Foreground = (Brush)FindResource(uploading || update ? "ActivityBlue" : "FocusOrange");
-        CompactLabel.Text = uploading ? $"{_uploads.PendingCount}" : update ? "Update" : FormatTimer(_focus.Remaining);
+        CompactLabel.Text = uploading ? $"{_uploads.PendingCount}" : update ? "Обновл." : FormatTimer(_focus.Remaining);
         CompactPlaybackIcon.Visibility = activity && !uploading && !update && !_focus.IsStarted && CompactBars.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         CompactTimer.Visibility = activity && !uploading && !update && _focus.IsStarted && _media.Current.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
         CompactTimer.Text = FormatTimer(_focus.Remaining);
@@ -767,15 +767,15 @@ public partial class NotchWindow : Window
         RefreshAudio(false);
         MusicPlaybackControls.Visibility = media.HasSession ? Visibility.Visible : Visibility.Collapsed;
         MusicEmptyState.Visibility = media.HasSession ? Visibility.Collapsed : Visibility.Visible;
-        TrackTitle.Text = media.HasSession ? media.Title : "No music playing";
-        TrackArtist.Text = media.HasSession ? media.Artist : "Start a song in your favorite app";
+        TrackTitle.Text = media.HasSession ? media.Title : "Музыка не играет";
+        TrackArtist.Text = media.HasSession ? media.Artist : "Включите песню в любимом приложении";
         AlbumArtwork.Source = media.Artwork;
         DynamicPlayer.Refresh(media, updateTimeline: false);
         ArtworkPlaceholder.Visibility = media.Artwork is null ? Visibility.Visible : Visibility.Collapsed;
         PlayGlyph.Kind = media.IsPlaying ? NotchIconKind.Pause : NotchIconKind.Play;
         UpdateArtwork();
-        PlayButton.ToolTip = media.IsPlaying ? "Pause" : "Play";
-        System.Windows.Automation.AutomationProperties.SetName(PlayButton, media.IsPlaying ? "Pause" : "Play");
+        PlayButton.ToolTip = media.IsPlaying ? "Пауза" : "Воспроизвести";
+        System.Windows.Automation.AutomationProperties.SetName(PlayButton, media.IsPlaying ? "Пауза" : "Воспроизвести");
         PlayButton.IsEnabled = media.HasSession && media.CanToggle;
         PreviousButton.IsEnabled = media.HasSession && media.CanPrevious;
         NextButton.IsEnabled = media.HasSession && media.CanNext;
@@ -888,7 +888,7 @@ public partial class NotchWindow : Window
         _seekTooltipEnabled = enabled;
         _seekTooltipElapsed = ElapsedLabel.Text;
         _seekTooltipDuration = DurationLabel.Text;
-        SeekSlider.ToolTip = enabled ? $"{ElapsedLabel.Text} / {DurationLabel.Text}" : "Seeking unavailable for this app";
+        SeekSlider.ToolTip = enabled ? $"{ElapsedLabel.Text} / {DurationLabel.Text}" : "Перемотка недоступна для этого приложения";
     }
     private async Task CommitSeekAsync(double position)
     {
@@ -901,7 +901,7 @@ public partial class NotchWindow : Window
         if (!success)
         {
             _pendingSeekPosition = null;
-            Notification?.Invoke(this, "This media app could not change playback position.");
+            Notification?.Invoke(this, "Это приложение не смогло перемотать.");
         }
         UpdateTimeline();
     }
@@ -919,7 +919,7 @@ public partial class NotchWindow : Window
     private async void OnPlayClick(object sender, RoutedEventArgs e) => await ReportControlAsync(_media.ToggleAsync());
     private async void OnPreviousClick(object sender, RoutedEventArgs e) => await ReportControlAsync(_media.PreviousAsync());
     private async void OnNextClick(object sender, RoutedEventArgs e) => await ReportControlAsync(_media.NextAsync());
-    private async Task ReportControlAsync(Task<bool> control) { if (!await control) Notification?.Invoke(this, "This media app could not complete the command."); }
+    private async Task ReportControlAsync(Task<bool> control) { if (!await control) Notification?.Invoke(this, "Это приложение не смогло выполнить команду."); }
     private void OnVolumeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (!ReferenceEquals(e.OriginalSource, VolumeSlider)) return;
@@ -931,7 +931,7 @@ public partial class NotchWindow : Window
             {
                 if (_lastAudio is not null) _lastAudio = _lastAudio with { Volume = volume };
                 VolumeGlyph.SoundLevel = volume;
-                VolumeSlider.ToolTip = $"Player volume · {volume:0}%";
+                VolumeSlider.ToolTip = $"Громкость плеера · {volume:0}%";
             }
             else
             {
@@ -950,7 +950,7 @@ public partial class NotchWindow : Window
     {
         ShelfEmpty.Visibility = _shelf.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ShelfScroll.Visibility = _shelf.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ShelfConnection.Content = !_uploads.Credentials.IsConnected ? "Connect uploads" : _uploads.PendingCount > 0 ? $"{_uploads.PendingCount} uploading" : "Uploads connected";
+        ShelfConnection.Content = !_uploads.Credentials.IsConnected ? "Подключить загрузки" : _uploads.PendingCount > 0 ? $"{_uploads.PendingCount} uploading" : "Загрузки подключены";
         ShelfConnection.ToolTip = $"{(_uploads.Credentials.IsConnected ? new Uri(_uploads.Credentials.ServerUrl).Host : "Choose an upload server")} · {_shelf.Items.Count} of 24 files";
     }
     private void OnDragEnter(object sender, DragEventArgs e)
@@ -982,7 +982,7 @@ public partial class NotchWindow : Window
         _dialogOpen = true;
         try
         {
-            var picker = new OpenFileDialog { Multiselect = true, Title = "Add files to your shelf" };
+            var picker = new OpenFileDialog { Multiselect = true, Title = "Добавить файлы на полку" };
             if (picker.ShowDialog() == true)
             {
                 AddAndUpload(picker.FileNames);
@@ -997,7 +997,7 @@ public partial class NotchWindow : Window
         var added = _shelf.Add(normalized);
         var items = _shelf.Items.Where(i => normalized.Contains(i.Path, StringComparer.OrdinalIgnoreCase)).ToArray();
         foreach (var item in items) _uploads.Enqueue(item);
-        if (added == 0 && items.Length == 0) Notification?.Invoke(this, _shelf.Items.Count >= 24 ? "The shelf is full (24 items). Remove an item to make space." : "Those files are unavailable.");
+        if (added == 0 && items.Length == 0) Notification?.Invoke(this, _shelf.Items.Count >= 24 ? "Полка заполнена (24 элемента). Уберите что-нибудь." : "Эти файлы недоступны.");
     }
     private static ShelfItem? TaggedItem(object sender) => (sender as FrameworkElement)?.Tag as ShelfItem;
     private void OnShelfCopy(object sender, RoutedEventArgs e) { if (TaggedItem(sender) is { HasLink: true } item) CopyLink(item.ShareUrl); }
@@ -1005,8 +1005,8 @@ public partial class NotchWindow : Window
     private void CopyLink(string link)
     {
         if (!UploadClient.IsShareLink(link)) return;
-        try { Clipboard.SetText(link); ShelfConnection.Content = "Link copied"; }
-        catch (System.Runtime.InteropServices.COMException) { ShelfConnection.Content = "Clipboard busy. Try again."; }
+        try { Clipboard.SetText(link); ShelfConnection.Content = "Ссылка скопирована"; }
+        catch (System.Runtime.InteropServices.COMException) { ShelfConnection.Content = "Буфер обмена занят. Попробуйте ещё раз."; }
     }
     private void OnShelfRetry(object sender, RoutedEventArgs e) { if (TaggedItem(sender) is { } item) _uploads.Enqueue(item); }
     private void OnShelfCancel(object sender, RoutedEventArgs e) { if (TaggedItem(sender) is { } item) _uploads.Cancel(item); }
@@ -1017,7 +1017,7 @@ public partial class NotchWindow : Window
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             Log.Error("Open shelf link", ex);
-            ShelfConnection.Content = "Couldn't open the link. You can copy it and open it in your browser.";
+            ShelfConnection.Content = "Не удалось открыть ссылку. Скопируйте её и откройте в браузере.";
         }
     }
     private void OnShelfReveal(object sender, RoutedEventArgs e)
@@ -1029,7 +1029,7 @@ public partial class NotchWindow : Window
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             Log.Error("Reveal shelf file", ex);
-            ShelfConnection.Content = "Couldn't open the file location. Please try again.";
+            ShelfConnection.Content = "Не удалось открыть папку файла. Попробуйте ещё раз.";
         }
     }
     private void OnShelfOpen(object sender, RoutedEventArgs e)
@@ -1053,7 +1053,7 @@ public partial class NotchWindow : Window
 
 
     internal void SelectTabForTest(string tab) => SetTab(tab);
-    internal void ShowHudForTest(NotchIconKind icon, int progress = 50) => ShowHud(icon == NotchIconKind.Check ? "Focus complete" : "App volume", icon, progress, $"{progress}%");
+    internal void ShowHudForTest(NotchIconKind icon, int progress = 50) => ShowHud(icon == NotchIconKind.Check ? "Фокус завершён" : "Громкость приложения", icon, progress, $"{progress}%");
     internal void StopPollingForTest() { _pollingSuppressedForTest = true; _pulse.Stop(); _playerPoll.Stop(); _appleDevices?.Dispose(); }
     internal void CloseForShutdown() { _allowClose = true; Close(); }
     protected override void OnClosing(CancelEventArgs e)

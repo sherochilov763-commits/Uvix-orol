@@ -136,14 +136,14 @@ public partial class App : Application
     private void CreateTray()
     {
         _trayMenu = new Forms.ContextMenuStrip();
-        _trayMenu.Items.Add("Open notch       Ctrl+Alt+N", null, (_, _) => _notch?.Expand(true));
-        _trayMenu.Items.Add("Settings             Ctrl+Alt+S", null, (_, _) => OpenSettings());
-        _trayMenu.Items.Add("Check for updates", null, (_, _) => _notch?.OpenUpdates());
+        _trayMenu.Items.Add("Открыть остров      Ctrl+Alt+N", null, (_, _) => _notch?.Expand(true));
+        _trayMenu.Items.Add("Настройки             Ctrl+Alt+S", null, (_, _) => OpenSettings());
+        _trayMenu.Items.Add("Проверить обновления", null, (_, _) => _notch?.OpenUpdates());
         _trayMenu.Items.Add(new Forms.ToolStripSeparator());
-        _trayMenu.Items.Add("Quit Winisland", null, (_, _) => Shutdown());
+        _trayMenu.Items.Add("Выйти", null, (_, _) => Shutdown());
         _tray = new Forms.NotifyIcon
         {
-            Text = "Winisland · your little desktop island",
+            Text = "UVIX Остров",
             Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!) ?? System.Drawing.SystemIcons.Application,
             ContextMenuStrip = _trayMenu,
             Visible = true

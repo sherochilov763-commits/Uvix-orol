@@ -111,7 +111,7 @@ public partial class OrganizerPanel : UserControl, IDisposable
     {
         _noteTimer.Stop();
         if (!_notesDirty || _initializing || _disposed) return;
-        try { _store.SetNote(NotesBox.Text); _notesDirty = false; NotesSaveLabel.Text = "Saved locally"; }
+        try { _store.SetNote(NotesBox.Text); _notesDirty = false; NotesSaveLabel.Text = "Сохранено локально"; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         { NotesSaveLabel.Text = "Could not save · try again"; Log.Error("Save organizer note", ex); }
     }
@@ -228,9 +228,9 @@ public partial class OrganizerPanel : UserControl, IDisposable
         {
             var allDay = AllDayToggle.IsChecked == true;
             if (!allDay && !TimeOnly.TryParseExact(EventTimeBox.Text.Trim(), new[] { "H:mm", "HH:mm" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                throw new ArgumentException("Use a 24-hour time such as 14:30.");
+                throw new ArgumentException("Укажите время в 24-часовом формате, например 14:30.");
             var time = allDay ? TimeOnly.MinValue : TimeOnly.ParseExact(EventTimeBox.Text.Trim(), new[] { "H:mm", "HH:mm" }, CultureInfo.InvariantCulture);
-            if (!allDay && !int.TryParse(EventDurationBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out _)) throw new ArgumentException("Enter a duration in minutes.");
+            if (!allDay && !int.TryParse(EventDurationBox.Text, NumberStyles.None, CultureInfo.InvariantCulture, out _)) throw new ArgumentException("Введите длительность в минутах.");
             var duration = allDay ? _editingAllDayDuration : int.Parse(EventDurationBox.Text, CultureInfo.InvariantCulture);
             var start = OrganizerCalendar.LocalInstant(_selectedDay, time);
             if (_editingEventId is { } id) _store.UpdateEvent(id, EventTitleBox.Text, start, duration, allDay, EventNotesBox.Text);
@@ -238,7 +238,7 @@ public partial class OrganizerPanel : UserControl, IDisposable
             CloseEventEditor();
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or FormatException)
-        { EventError.Text = ex is IOException or UnauthorizedAccessException ? "Could not save this event. Try again." : ex.Message; }
+        { EventError.Text = ex is IOException or UnauthorizedAccessException ? "Не удалось сохранить событие. Попробуйте ещё раз." : ex.Message; }
     }
 
     private void OnEventEditorKeyDown(object sender, KeyEventArgs e)
@@ -269,14 +269,14 @@ public partial class OrganizerPanel : UserControl, IDisposable
         _dialogOpen = true; EditingChanged?.Invoke(this, EventArgs.Empty);
         try
         {
-            var picker = new OpenFileDialog { Filter = "iCalendar files (*.ics)|*.ics", Title = "Import your calendar", Multiselect = false };
+            var picker = new OpenFileDialog { Filter = "Файлы iCalendar (*.ics)|*.ics", Title = "Импорт календаря", Multiselect = false };
             if (picker.ShowDialog(Window.GetWindow(this)) != true) return;
             var parsed = CalendarInterchange.ReadFile(picker.FileName);
             var count = _store.ImportEvents(parsed.Entries);
             Notification?.Invoke(this, $"Imported {count} calendar event{(count == 1 ? "" : "s")}." + (parsed.Skipped > 0 ? $" {parsed.Skipped} unsupported entr{(parsed.Skipped == 1 ? "y was" : "ies were")} skipped." : ""));
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException)
-        { Notification?.Invoke(this, ex is ArgumentException ? ex.Message : "Could not read that calendar file."); }
+        { Notification?.Invoke(this, ex is ArgumentException ? ex.Message : "Не удалось прочитать файл календаря."); }
         finally { _dialogOpen = false; EditingChanged?.Invoke(this, EventArgs.Empty); }
     }
 
@@ -285,13 +285,13 @@ public partial class OrganizerPanel : UserControl, IDisposable
         _dialogOpen = true; EditingChanged?.Invoke(this, EventArgs.Empty);
         try
         {
-            var picker = new SaveFileDialog { Filter = "iCalendar files (*.ics)|*.ics", DefaultExt = ".ics", AddExtension = true, FileName = "Winisland calendar.ics", Title = "Export your local calendar" };
+            var picker = new SaveFileDialog { Filter = "Файлы iCalendar (*.ics)|*.ics", DefaultExt = ".ics", AddExtension = true, FileName = "Календарь.ics", Title = "Экспорт локального календаря" };
             if (picker.ShowDialog(Window.GetWindow(this)) != true) return;
             File.WriteAllText(picker.FileName, CalendarInterchange.Export(_store.Events), new System.Text.UTF8Encoding(false));
-            Notification?.Invoke(this, "Your local calendar was exported.");
+            Notification?.Invoke(this, "Календарь экспортирован.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        { Notification?.Invoke(this, "Could not export that calendar file."); }
+        { Notification?.Invoke(this, "Не удалось экспортировать календарь."); }
         finally { _dialogOpen = false; EditingChanged?.Invoke(this, EventArgs.Empty); }
     }
 
@@ -344,7 +344,7 @@ public partial class OrganizerPanel : UserControl, IDisposable
         if (((Button)sender).Tag is not ReminderEntry item) return;
         _editingReminderId = item.Id; ReminderTitleBox.Text = item.Title;
         ReminderDueBox.Text = item.Due?.LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "";
-        ReminderSaveButton.Content = "Save"; ReminderCancelButton.Visibility = Visibility.Visible;
+        ReminderSaveButton.Content = "Сохранить"; ReminderCancelButton.Visibility = Visibility.Visible;
         EditingChanged?.Invoke(this, EventArgs.Empty); ReminderTitleBox.Focus(); ReminderTitleBox.SelectAll();
     }
     private void OnSaveReminder(object sender, RoutedEventArgs e)
@@ -352,13 +352,13 @@ public partial class OrganizerPanel : UserControl, IDisposable
         try
         {
             if (!OrganizerCalendar.TryParseReminderDue(ReminderDueBox.Text, DateTimeOffset.Now, out var due))
-                throw new ArgumentException("Use 18:00, tomorrow 09:00, or a date such as 2027-03-12 14:30.");
+                throw new ArgumentException("Укажите 18:00, tomorrow 09:00 или дату, например 2027-03-12 14:30.");
             if (_editingReminderId is { } id) _store.UpdateReminder(id, ReminderTitleBox.Text, due);
             else _store.AddReminder(ReminderTitleBox.Text, due);
             CancelReminderEdit();
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
-        { ReminderError.Text = ex is IOException or UnauthorizedAccessException ? "Could not save this reminder." : ex.Message; ReminderError.Foreground = Red; }
+        { ReminderError.Text = ex is IOException or UnauthorizedAccessException ? "Не удалось сохранить напоминание." : ex.Message; ReminderError.Foreground = Red; }
     }
     private void OnReminderKeyDown(object sender, KeyEventArgs e)
     {
@@ -369,8 +369,8 @@ public partial class OrganizerPanel : UserControl, IDisposable
     private void CancelReminderEdit()
     {
         _editingReminderId = null; ReminderTitleBox.Clear(); ReminderDueBox.Clear();
-        ReminderSaveButton.Content = "Add"; ReminderCancelButton.Visibility = Visibility.Collapsed;
-        ReminderError.Text = "Due time is optional · try tomorrow 09:00"; ReminderError.Foreground = Muted;
+        ReminderSaveButton.Content = "Добавить"; ReminderCancelButton.Visibility = Visibility.Collapsed;
+        ReminderError.Text = "Срок необязателен · например, tomorrow 09:00"; ReminderError.Foreground = Muted;
         EditingChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -411,14 +411,14 @@ public partial class OrganizerPanel : UserControl, IDisposable
             ComboBox? cityChoice = null;
             var grid = new Grid(); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(22) });
             grid.RowDefinitions.Add(new RowDefinition()); grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(17) });
-            if (i == 0) grid.Children.Add(new TextBlock { Text = "Local time", FontSize = 11, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
+            if (i == 0) grid.Children.Add(new TextBlock { Text = "Местное время", FontSize = 11, Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center });
             else
             {
-                var choice = new ComboBox { ItemsSource = WorldClockChoice.All, DisplayMemberPath = "City", SelectedValuePath = "Id",
+                var choice = new ComboBox { ItemsSource = WorldClockChoice.All, DisplayMemberPath = "Город", SelectedValuePath = "Id",
                     SelectedValue = id, FontSize = 11, Width = 145, Height = 22, HorizontalAlignment = HorizontalAlignment.Left,
                     Style = (Style)FindResource("ClockChoice") };
                 cityChoice = choice;
-                System.Windows.Automation.AutomationProperties.SetName(choice, $"World clock city {i}");
+                System.Windows.Automation.AutomationProperties.SetName(choice, $"Город {i}");
                 choice.SelectionChanged += (_, _) =>
                 {
                     if (choice.SelectedValue is string selected && !TryStoreAction(() => _store.SetClockZone(index, selected)))
@@ -454,7 +454,7 @@ public partial class OrganizerPanel : UserControl, IDisposable
                 clock.Date.Text = local.ToString("ddd, d MMM", CultureInfo.CurrentCulture) + $" · UTC{(offset >= TimeSpan.Zero ? "+" : "−")}{hours}" + (minutes == 0 ? "" : $":{minutes:00}");
             }
             catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
-            { clock.Time.Text = "—"; clock.Date.Text = "Time zone unavailable"; }
+            { clock.Time.Text = "—"; clock.Date.Text = "Часовой пояс недоступен"; }
         }
     }
 
@@ -464,7 +464,7 @@ public partial class OrganizerPanel : UserControl, IDisposable
     private void UpdateStopwatch()
     {
         StopwatchLabel.Text = OrganizerStopwatch.Format(_stopwatch.Elapsed);
-        StopwatchToggleButton.Content = _stopwatch.IsRunning ? "Pause" : _stopwatch.Elapsed > TimeSpan.Zero ? "Resume" : "Start";
+        StopwatchToggleButton.Content = _stopwatch.IsRunning ? "Пауза" : _stopwatch.Elapsed > TimeSpan.Zero ? "Продолжить" : "Старт";
         System.Windows.Automation.AutomationProperties.SetName(StopwatchToggleButton, $"{StopwatchToggleButton.Content} stopwatch");
         StopwatchLapButton.IsEnabled = _stopwatch.IsRunning;
         LapsEmpty.Visibility = _stopwatch.Laps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -491,14 +491,14 @@ public partial class OrganizerPanel : UserControl, IDisposable
         if (command.Length == 0) return;
         try { Process.Start(new ProcessStartInfo(command) { UseShellExecute = true }); }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
-        { Notification?.Invoke(this, "That Windows shortcut is unavailable."); }
+        { Notification?.Invoke(this, "Этот ярлык Windows недоступен."); }
     }
 
     private bool TryStoreAction(Action action)
     {
         try { action(); return true; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
-        { Notification?.Invoke(this, ex is ArgumentException ? ex.Message : "Could not save this change. Try again."); return false; }
+        { Notification?.Invoke(this, ex is ArgumentException ? ex.Message : "Не удалось сохранить изменение. Попробуйте ещё раз."); return false; }
     }
 
     private void AnimateEntrance(FrameworkElement element)

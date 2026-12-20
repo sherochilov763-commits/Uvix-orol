@@ -75,9 +75,9 @@ public partial class DynamicIslandPlayer : UserControl
     {
         _playing = snapshot.HasSession && snapshot.IsPlaying;
         TrackTitle.Text = snapshot.HasSession
-            ? (string.IsNullOrWhiteSpace(snapshot.Title) ? "Not playing" : snapshot.Title)
-            : "Ready when you are";
-        TrackArtist.Text = snapshot.HasSession ? snapshot.Artist : "Play music in your favorite app";
+            ? (string.IsNullOrWhiteSpace(snapshot.Title) ? "Не играет" : snapshot.Title)
+            : "Готово к работе";
+        TrackArtist.Text = snapshot.HasSession ? snapshot.Artist : "Включите музыку в любимом приложении";
         AlbumArtwork.Source = snapshot.Artwork;
         ArtworkPlaceholder.Visibility = snapshot.Artwork is null ? Visibility.Visible : Visibility.Collapsed;
         PlaybackBars.Visibility = snapshot.HasSession ? Visibility.Visible : Visibility.Collapsed;
@@ -85,8 +85,8 @@ public partial class DynamicIslandPlayer : UserControl
         PlayButton.IsEnabled = snapshot.HasSession && snapshot.CanToggle;
         PreviousButton.IsEnabled = snapshot.HasSession && snapshot.CanPrevious;
         NextButton.IsEnabled = snapshot.HasSession && snapshot.CanNext;
-        System.Windows.Automation.AutomationProperties.SetName(PlayButton, _playing ? "Pause playback" : "Play playback");
-        PlayButton.ToolTip = _playing ? "Pause" : "Play";
+        System.Windows.Automation.AutomationProperties.SetName(PlayButton, _playing ? "Пауза" : "Воспроизвести");
+        PlayButton.ToolTip = _playing ? "Пауза" : "Воспроизвести";
         if (updateTimeline)
             UpdateTimeline(snapshot.Position.TotalSeconds, snapshot.Duration.TotalSeconds,
                 snapshot.HasSession && snapshot.CanSeek);
@@ -156,7 +156,7 @@ public partial class DynamicIslandPlayer : UserControl
         _tooltipDuration = _durationText;
         SeekSlider.ToolTip = SeekSlider.IsEnabled
             ? $"{ElapsedLabel.Text} / {_durationText}"
-            : "Seeking unavailable for this app";
+            : "Перемотка недоступна для этого приложения";
     }
 
     private static string FormatTime(double seconds)

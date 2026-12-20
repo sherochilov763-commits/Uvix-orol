@@ -31,13 +31,13 @@ public partial class DynamicIslandMenu : UserControl
         {
             var selected = Equals(button.Tag, activity);
             button.Background = selected ? (Brush)FindResource("ControlFill") : Brushes.Transparent;
-            AutomationProperties.SetItemStatus(button, selected ? "Current activity" : "");
+            AutomationProperties.SetItemStatus(button, selected ? "Текущая активность" : "");
         }
         UpdatesButton.IsEnabled = updatesAvailable;
-        PinButton.ToolTip = pinned ? "Unpin island" : "Keep island open";
+        PinButton.ToolTip = pinned ? "Открепить остров" : "Не закрывать остров";
         PinGlyph.Foreground = pinned ? Brushes.White : (Brush)FindResource("Muted");
-        AutomationProperties.SetName(PinButton, pinned ? "Unpin island" : "Keep island open");
-        AutomationProperties.SetItemStatus(PinButton, pinned ? "Pinned" : "Not pinned");
+        AutomationProperties.SetName(PinButton, pinned ? "Открепить остров" : "Не закрывать остров");
+        AutomationProperties.SetItemStatus(PinButton, pinned ? "Закреплено" : "Не закреплено");
     }
 
     public void SetVolume(bool available, double volume, bool muted, double step, string hint)
@@ -50,8 +50,8 @@ public partial class DynamicIslandMenu : UserControl
             IslandVolumeSlider.WheelChange = step;
             IslandVolumeSlider.SmallChange = Math.Max(1, step);
             IslandVolumeSlider.ToolTip = hint;
-            MuteButton.ToolTip = available ? muted ? "Unmute player" : "Mute player" : hint;
-            AutomationProperties.SetName(MuteButton, muted ? "Unmute player" : "Mute player");
+            MuteButton.ToolTip = available ? muted ? "Включить звук плеера" : "Выключить звук плеера" : hint;
+            AutomationProperties.SetName(MuteButton, muted ? "Включить звук плеера" : "Выключить звук плеера");
             VolumeLabel.Text = available ? $"{volume:0}%" : "—";
             VolumeGlyph.Kind = muted ? NotchIconKind.MutedSpeaker : NotchIconKind.Speaker;
             VolumeGlyph.SoundLevel = volume;

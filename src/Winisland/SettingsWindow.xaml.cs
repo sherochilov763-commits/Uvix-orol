@@ -36,7 +36,7 @@ public partial class SettingsWindow : Window
         _credentials = credentials ?? new UploadCredentialStore();
         _playerVolume = playerVolume;
         InitializeComponent();
-        AboutVersionLabel.Text = $"Winisland {GitHubReleaseClient.CurrentVersion.ToString(3)} · Native Windows app · Open source";
+        AboutVersionLabel.Text = $"Winisland {GitHubReleaseClient.CurrentVersion.ToString(3)} · на основе Winisland (MIT) · UVIX";
         Width = Math.Min(950, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(740, SystemParameters.WorkArea.Height - 20);
         PreviewCard.SizeChanged += (_, _) => PreviewCard.Clip = new RectangleGeometry(new Rect(0, 0, PreviewCard.ActualWidth, PreviewCard.ActualHeight), 14, 14);
@@ -103,12 +103,12 @@ public partial class SettingsWindow : Window
                 NotchHeight = HeightSlider.Value,
                 MonitorDevice = (MonitorCombo.SelectedItem as MonitorOption)?.Device ?? ""
             });
-            SetSaveStatus("Changes saved automatically");
+            SetSaveStatus("Изменения сохраняются автоматически");
         }
         catch (Exception ex)
         {
             Log.Error("Save settings", ex);
-            SetSaveStatus("Couldn't save changes. Please try again.", error: true);
+            SetSaveStatus("Не удалось сохранить изменения. Попробуйте ещё раз.", error: true);
             Populate();
         }
     }
@@ -125,8 +125,8 @@ public partial class SettingsWindow : Window
         NotchPreview.Margin = new Thickness(0, island ? DynamicIslandMetrics.TopInset : 0, 0, 0);
         MacBookSizeSettings.Visibility = island ? Visibility.Collapsed : Visibility.Visible;
         AppearanceDescription.Text = island
-            ? "A floating pill that expands with your music and activities. Your MacBook size is kept for when you switch back."
-            : "The original MacBook silhouette, attached to the top of your display.";
+            ? "Плавающая капсула, раскрывается с музыкой и активностями. Размер выреза MacBook сохраняется."
+            : "Силуэт выреза MacBook, прикреплённый к верху экрана.";
     }
     private void OnAppearanceChanged(object sender, RoutedEventArgs e) { UpdatePreview(); Save(); }
     private void OnSettingChanged(object sender, RoutedEventArgs e) => Save();
@@ -134,7 +134,7 @@ public partial class SettingsWindow : Window
     private void OnMonitorChanged(object sender, SelectionChangedEventArgs e) => Save();
     private void OnResetClick(object sender, RoutedEventArgs e)
     {
-        try { _settings.Update(new IslandSettings { HasLaunched = true, StartWithWindows = _settings.Current.StartWithWindows }); Populate(); SetSaveStatus("Defaults restored. Startup preference kept."); }
+        try { _settings.Update(new IslandSettings { HasLaunched = true, StartWithWindows = _settings.Current.StartWithWindows }); Populate(); SetSaveStatus("Настройки сброшены. Автозапуск сохранён."); }
         catch (Exception ex) { Log.Error("Restore settings", ex); SetSaveStatus("Couldn't restore settings. Please try again.", error: true); }
     }
     private void SetSaveStatus(string message, bool error = false)
@@ -159,7 +159,7 @@ public partial class SettingsWindow : Window
         PreviewCard.Visibility = page is "general" or "appearance" ? Visibility.Visible : Visibility.Collapsed;
         foreach (var button in new[] { GeneralNav, AppearanceNav, ActivitiesNav, PlayersNav, UploadsNav, AboutNav })
             button.SetValue(Selector.IsSelectedProperty, (string)button.Tag == page);
-        PageTitle.Text = page switch { "appearance" => "Appearance", "activities" => "Activities", "players" => "Player controls", "uploads" => "Uploads", "about" => "About Winisland", _ => "General" };
+        PageTitle.Text = page switch { "appearance" => "Внешний вид", "activities" => "Активности", "players" => "Управление плеером", "uploads" => "Загрузки", "about" => "О программе", _ => "Общие" };
         if (page == "players") RefreshPlayerConnection();
         PageScroll.UpdateLayout();
         PageScroll.ScrollToVerticalOffset(_pageOffsets.GetValueOrDefault(page));
@@ -177,7 +177,7 @@ public partial class SettingsWindow : Window
     {
         if (BrowserConnectionStatus is null) return;
         var connected = _playerVolume?.BrowserConnected == true;
-        BrowserConnectionStatus.Text = connected ? "Browser companion connected" : "Browser companion not connected";
+        BrowserConnectionStatus.Text = connected ? "Компаньон браузера подключён" : "Компаньон браузера не подключён";
         BrowserConnectionDot.Fill = new SolidColorBrush(connected ? Color.FromRgb(40, 180, 85) : Color.FromRgb(160, 160, 168));
         ConnectSpotifyButton.IsEnabled = _playerVolume is not null && !_connectingSpotify;
         var account = _playerVolume?.SpotifyAccount;
@@ -319,7 +319,7 @@ public partial class SettingsWindow : Window
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             Log.Error("Open settings link", ex);
-            status.Text = "Couldn't open your browser. Please try again.";
+            status.Text = "Не удалось открыть браузер. Попробуйте ещё раз.";
         }
     }
     private void OnKeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Escape) Close(); }

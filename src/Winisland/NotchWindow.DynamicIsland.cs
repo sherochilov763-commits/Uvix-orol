@@ -125,7 +125,7 @@ public partial class NotchWindow
         CompactTimer.Visibility = Visibility.Collapsed;
         CompactLabel.Visibility = activity && !primaryMusic ? Visibility.Visible : Visibility.Collapsed;
         CompactLabel.Foreground = (Brush)FindResource(uploading || update ? "ActivityBlue" : "FocusOrange");
-        CompactLabel.Text = uploading ? $"{_uploads.PendingCount}" : update ? "Update" : FormatTimer(_focus.Remaining);
+        CompactLabel.Text = uploading ? $"{_uploads.PendingCount}" : update ? "Обновл." : FormatTimer(_focus.Remaining);
         CompactUploadProgress.Visibility = activity && (uploading || update && _updates!.IsDownloading) ? Visibility.Visible : Visibility.Collapsed;
         CompactUploadProgress.Value = update ? _updates!.Progress : _uploads.Progress;
         CompactIndicators.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -140,7 +140,7 @@ public partial class NotchWindow
         var remaining = TimeSpan.FromSeconds(Math.Ceiling(_focus.Remaining.TotalSeconds));
         MinimalTimerLabel.Text = remaining.TotalMinutes < 100 ? $"{(int)remaining.TotalMinutes}:{remaining.Seconds:00}"
             : $"{(int)remaining.TotalHours}h{remaining.Minutes:00}";
-        var description = _minimalTab == "focus" ? $"Focus timer · {FormatTimer(_focus.Remaining)}" : $"Now playing · {_media.Current.Title}";
+        var description = _minimalTab == "focus" ? $"Таймер фокуса · {FormatTimer(_focus.Remaining)}" : $"Сейчас играет · {_media.Current.Title}";
         MinimalActivity.ToolTip = description;
         AutomationProperties.SetName(MinimalActivity, description);
         SetMinimalActivity(secondary && !_fullscreenHidden);

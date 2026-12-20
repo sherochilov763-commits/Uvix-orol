@@ -32,7 +32,7 @@
    </Grid>
   </Button>
   <Button x:Name="DismissButton" Grid.Column="1" Width="44" Height="44" VerticalAlignment="Center"
-   Style="{DynamicResource PopupDismissButton}" Click="OnDismiss" ToolTip="Dismiss notification" AutomationProperties.Name="Dismiss notification">
+   Style="{DynamicResource PopupDismissButton}" Click="OnDismiss" ToolTip="Закрыть уведомление" AutomationProperties.Name="Закрыть уведомление">
    <controls:NotchIcon Kind="Close" Width="12" Height="12" Foreground="#98989D"/>
   </Button>
  </Grid>

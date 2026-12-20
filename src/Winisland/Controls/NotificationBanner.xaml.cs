@@ -15,7 +15,7 @@ public partial class NotificationBanner : UserControl
     public void Present(NotchNotification notification)
     {
         SourceLabel.Text = notification.AppName;
-        TitleLabel.Text = string.IsNullOrWhiteSpace(notification.Title) ? "Notification" : notification.Title;
+        TitleLabel.Text = string.IsNullOrWhiteSpace(notification.Title) ? "Уведомление" : notification.Title;
         BodyLabel.Text = notification.Body;
         BodyLabel.Visibility = string.IsNullOrWhiteSpace(notification.Body) ? Visibility.Collapsed : Visibility.Visible;
         SourceLabel.ToolTip = notification.AppName;
@@ -26,7 +26,7 @@ public partial class NotificationBanner : UserControl
         OpenButton.IsEnabled = notification.Activate is not null;
         OpenButton.Cursor = notification.Activate is null ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
         AutomationProperties.SetName(this, $"{notification.AppName}. {notification.Title}. {notification.Body}");
-        AutomationProperties.SetName(OpenButton, $"Open notification from {notification.AppName}");
+        AutomationProperties.SetName(OpenButton, $"Открыть уведомление от {notification.AppName}");
     }
     internal void MeasureContent(double width)
     {

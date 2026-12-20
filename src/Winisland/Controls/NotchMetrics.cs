@@ -11,7 +11,7 @@ public static class NotchMetrics
     public const double ExpandedHeight = 190;
     public const double OrganizerExpandedHeight = 332;
     public const double ControlCenterExpandedHeight = 356;
-    public const double UvixExpandedHeight = 214;
+    public const double UvixExpandedHeight = 262;
     public const double UpdateExpandedHeight = 376;
     public const double UpdateCompactHeight = 236;
     public const double ClosedShoulder = 6;

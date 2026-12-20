@@ -44,15 +44,15 @@ public partial class NotchWindow
         var displayed = FormatTimer(_focus.IsStarted ? _focus.Remaining : _focusDuration);
         if (!_focusEditing) TimerEditor.Text = displayed;
         if (FindName("TimerLabel") is TextBlock compatibilityLabel) compatibilityLabel.Text = displayed;
-        FocusState.Text = _focus.IsStarted && !_focus.IsRunning ? "Paused"
-            : duration == TimeSpan.FromMinutes(5) ? "Break" : "Focus";
-        StartTimerButton.Content = _focus.IsStarted ? _focus.IsRunning ? "Pause" : "Resume" : "Start";
+        FocusState.Text = _focus.IsStarted && !_focus.IsRunning ? "Пауза"
+            : duration == TimeSpan.FromMinutes(5) ? "Перерыв" : "Фокус";
+        StartTimerButton.Content = _focus.IsStarted ? _focus.IsRunning ? "Пауза" : "Продолжить" : "Старт";
         System.Windows.Automation.AutomationProperties.SetName(StartTimerButton, $"{StartTimerButton.Content} timer");
         FocusProgress.Value = _focus.IsStarted
             ? Math.Clamp(100 * (1 - _focus.Remaining.TotalSeconds / _focus.Duration.TotalSeconds), 0, 100) : 0;
         if (!_focusEditing && !_focusEditError)
         {
-            FocusEditHint.Text = "Click the time to set a duration";
+            FocusEditHint.Text = "Нажмите на время, чтобы задать длительность";
             FocusEditHint.Foreground = (Brush)FindResource("Muted");
         }
         foreach (var button in new[] { Minutes5, Minutes15, Minutes25, Minutes50 })
@@ -73,7 +73,7 @@ public partial class NotchWindow
             _focusEditorOriginal = TimerEditor.Text;
             _focusEditing = true;
             _focusEditError = false;
-            FocusEditHint.Text = "Enter to set · Esc to cancel";
+            FocusEditHint.Text = "Enter — применить · Esc — отмена";
             FocusEditHint.Foreground = (Brush)FindResource("Muted");
             TimerEditor.SelectAll();
             // Pinning can move keyboard focus to the active tab; return it to the
@@ -153,7 +153,7 @@ public partial class NotchWindow
         {
             Log.Error("Save focus duration", ex);
             _focusEditError = true;
-            FocusEditHint.Text = "Time set for now. Couldn't save it.";
+            FocusEditHint.Text = "Время установлено, но не сохранено.";
             FocusEditHint.Foreground = new SolidColorBrush(Color.FromRgb(255, 159, 10));
         }
         finally { _syncingFocusSettings = false; }
@@ -184,8 +184,8 @@ public partial class NotchWindow
 
     private void OnFocusCompleted(object? sender, EventArgs e)
     {
-        Notification?.Invoke(this, "Focus session complete. Take a little break.");
-        ShowHud("Focus complete", NotchIconKind.Check, 100, "✓");
+        Notification?.Invoke(this, "Фокус завершён. Сделайте небольшой перерыв.");
+        ShowHud("Фокус завершён", NotchIconKind.Check, 100, "✓");
     }
 
     private static string FormatTimer(TimeSpan time) => FocusDurationParser.Format(time);

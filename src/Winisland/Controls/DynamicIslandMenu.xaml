@@ -4,7 +4,7 @@
  xmlns:controls="clr-namespace:Winisland.Controls"
  Height="{x:Static controls:DynamicIslandMetrics.MenuHeight}" FontFamily="{StaticResource UiFont}"
  Foreground="White" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal"
- AutomationProperties.Name="Dynamic Island activities" KeyboardNavigation.TabNavigation="Continue">
+ AutomationProperties.Name="Активности Dynamic Island" KeyboardNavigation.TabNavigation="Continue">
  <UserControl.Resources>
   <ResourceDictionary>
    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="NotchStyles.xaml"/></ResourceDictionary.MergedDictionaries>
@@ -36,54 +36,54 @@
  <Grid Margin="20,16,20,16">
   <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition Height="88"/><RowDefinition Height="4"/><RowDefinition Height="44"/></Grid.RowDefinitions>
   <Grid Margin="8,0,0,0">
-   <TextBlock Text="Activities" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   <TextBlock Text="Активности" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,-4,-4,-4">
-   <Button x:Name="SetupButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnSetupClick" ToolTip="Player setup" AutomationProperties.Name="Player setup">
+   <Button x:Name="SetupButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnSetupClick" ToolTip="Настройка плеера" AutomationProperties.Name="Настройка плеера">
     <Grid Width="22" Height="22"><controls:NotchIcon Kind="Music" Width="17" Height="17" Foreground="#99FFFFFF" HorizontalAlignment="Left" VerticalAlignment="Top"/><controls:NotchIcon Kind="Settings" Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"/></Grid>
    </Button>
-   <Button x:Name="PinButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnPinClick" ToolTip="Keep island open" AutomationProperties.Name="Keep island open">
+   <Button x:Name="PinButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnPinClick" ToolTip="Не закрывать остров" AutomationProperties.Name="Не закрывать остров">
     <controls:NotchIcon x:Name="PinGlyph" Kind="Pin" Width="17" Height="17" Foreground="#99FFFFFF"/>
    </Button>
    <Button x:Name="BackButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44"
-    Click="OnBackClick" ToolTip="Return to activity · Esc" AutomationProperties.Name="Return to activity">
+    Click="OnBackClick" ToolTip="Вернуться к активности · Esc" AutomationProperties.Name="Вернуться к активности">
     <controls:NotchIcon Kind="Close" Width="17" Height="17" Foreground="#99FFFFFF"/>
    </Button>
    </StackPanel>
   </Grid>
   <UniformGrid x:Name="Activities" Grid.Row="1" Columns="4" Rows="2" PreviewKeyDown="OnActivityKeyDown">
-   <Button x:Name="MusicButton" Tag="music" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Now playing · Ctrl+1" AutomationProperties.Name="Now playing">
-    <StackPanel><controls:NotchIcon Kind="Music" Style="{StaticResource MenuGlyph}" Foreground="#FF6482"/><TextBlock Text="Playing" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="MusicButton" Tag="music" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Сейчас играет · Ctrl+1" AutomationProperties.Name="Сейчас играет">
+    <StackPanel><controls:NotchIcon Kind="Music" Style="{StaticResource MenuGlyph}" Foreground="#FF6482"/><TextBlock Text="Играет" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="FilesButton" Tag="files" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="File shelf · Ctrl+2" AutomationProperties.Name="File shelf">
-    <StackPanel><controls:NotchIcon Kind="Folder" Style="{StaticResource MenuGlyph}" Foreground="#64D2FF"/><TextBlock Text="Files" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="FilesButton" Tag="files" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Полка файлов · Ctrl+2" AutomationProperties.Name="Полка файлов">
+    <StackPanel><controls:NotchIcon Kind="Folder" Style="{StaticResource MenuGlyph}" Foreground="#64D2FF"/><TextBlock Text="Файлы" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="FocusButton" Tag="focus" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Focus timer · Ctrl+3" AutomationProperties.Name="Focus timer">
-    <StackPanel><controls:NotchIcon Kind="Timer" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource FocusOrange}"/><TextBlock Text="Focus" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="FocusButton" Tag="focus" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Таймер фокуса · Ctrl+3" AutomationProperties.Name="Таймер фокуса">
+    <StackPanel><controls:NotchIcon Kind="Timer" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource FocusOrange}"/><TextBlock Text="Фокус" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="CalendarButton" Tag="calendar" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Calendar · Ctrl+4" AutomationProperties.Name="Calendar">
-    <StackPanel><controls:NotchIcon Kind="Calendar" Style="{StaticResource MenuGlyph}" Foreground="#FF6961"/><TextBlock Text="Calendar" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="CalendarButton" Tag="calendar" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Календарь · Ctrl+4" AutomationProperties.Name="Календарь">
+    <StackPanel><controls:NotchIcon Kind="Calendar" Style="{StaticResource MenuGlyph}" Foreground="#FF6961"/><TextBlock Text="Календарь" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="ToolsButton" Tag="tools" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Notes, reminders, clocks and stopwatch · Ctrl+5" AutomationProperties.Name="Tools">
-    <StackPanel><controls:NotchIcon Kind="Grid" Style="{StaticResource MenuGlyph}" Foreground="#FFD60A"/><TextBlock Text="Tools" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="ToolsButton" Tag="tools" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Заметки, напоминания, часы и секундомер · Ctrl+5" AutomationProperties.Name="Инструменты">
+    <StackPanel><controls:NotchIcon Kind="Grid" Style="{StaticResource MenuGlyph}" Foreground="#FFD60A"/><TextBlock Text="Инструменты" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="ControlsButton" Tag="controls" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="UVIX ishlar · Ctrl+6" AutomationProperties.Name="UVIX ishlar">
+   <Button x:Name="ControlsButton" Tag="controls" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="UVIX задачи · Ctrl+6" AutomationProperties.Name="UVIX задачи">
     <StackPanel><controls:NotchIcon Kind="Bolt" Style="{StaticResource MenuGlyph}" Foreground="#F5A524"/><TextBlock Text="UVIX" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="UpdatesButton" Tag="updates" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Software update · Ctrl+7" AutomationProperties.Name="Software update">
-    <StackPanel><controls:NotchIcon Kind="Download" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource ActivityBlue}"/><TextBlock Text="Updates" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="UpdatesButton" Tag="updates" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Обновление · Ctrl+7" AutomationProperties.Name="Обновление">
+    <StackPanel><controls:NotchIcon Kind="Download" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource ActivityBlue}"/><TextBlock Text="Обновления" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="SettingsButton" Tag="settings" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Settings · Ctrl+Alt+S" AutomationProperties.Name="Settings">
-    <StackPanel><controls:NotchIcon Kind="Settings" Style="{StaticResource MenuGlyph}" Foreground="#AEAEB2"/><TextBlock Text="Settings" Style="{StaticResource MenuCaption}"/></StackPanel>
+   <Button x:Name="SettingsButton" Tag="settings" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Настройки · Ctrl+Alt+S" AutomationProperties.Name="Настройки">
+    <StackPanel><controls:NotchIcon Kind="Settings" Style="{StaticResource MenuGlyph}" Foreground="#AEAEB2"/><TextBlock Text="Настройки" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
   </UniformGrid>
   <Border Grid.Row="2" Height="1" Margin="8,0" VerticalAlignment="Center" Background="#26FFFFFF"/>
   <Grid Grid.Row="3">
    <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
-   <Button x:Name="MuteButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnMuteClick" AutomationProperties.Name="Mute player">
+   <Button x:Name="MuteButton" Style="{StaticResource NotchPlaybackButton}" Width="44" Height="44" Click="OnMuteClick" AutomationProperties.Name="Выключить звук плеера">
     <controls:NotchIcon x:Name="VolumeGlyph" Kind="Speaker" Width="19" Height="19"/>
    </Button>
    <controls:VolumeSlider x:Name="IslandVolumeSlider" Grid.Column="1" Style="{StaticResource VolumeSliderStyle}" Height="44" Minimum="0" Maximum="100"
-    ValueChanged="OnVolumeChanged" AutomationProperties.Name="Player volume" AutomationProperties.HelpText="Adjust the active player's volume using the arrow keys, scroll wheel, or slider."/>
+    ValueChanged="OnVolumeChanged" AutomationProperties.Name="Громкость плеера" AutomationProperties.HelpText="Меняйте громкость активного плеера стрелками, колесом мыши или ползунком."/>
    <TextBlock x:Name="VolumeLabel" Grid.Column="2" Text="—" FontSize="11" FontWeight="Medium" Foreground="#99FFFFFF" Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" TextAlignment="Right" Margin="0,0,8,0"/>
   </Grid>
  </Grid>
