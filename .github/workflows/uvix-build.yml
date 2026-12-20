@@ -22,7 +22,7 @@ jobs:
         run: |
           dotnet publish src/Winisland/Winisland.csproj -c Release -r win-x64 --self-contained true `
             -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
-            -o out/UVIX-Orol
+            -p:InformationalVersion=UVIX-${{ github.run_number }} -p:Product="UVIX Ostrov" -o out/UVIX-Orol
           if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
           Copy-Item LICENSE out/UVIX-Orol/LICENSE-Winisland.txt
       - uses: actions/upload-artifact@v4

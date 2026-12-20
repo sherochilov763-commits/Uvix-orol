@@ -96,7 +96,7 @@ public partial class NotchWindow
         if (_activeNotification is not null) UpdateNotificationPresentation();
         AnimateSize(ExpandedPanelWidth, ExpandedPanelHeight);
         PresentIslandMenu();
-        if (_selectedTab == "controls" && _expanded) Uvix.Refresh();
+        if (_selectedTab == "controls" && _expanded) Uvix.Refresh(_dragActive);
         SelectedTabControl.Focus();
     }
 

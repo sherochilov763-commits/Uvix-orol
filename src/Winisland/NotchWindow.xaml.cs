@@ -392,7 +392,7 @@ public partial class NotchWindow : Window
         AnimateSize(ExpandedPanelWidth, ExpandedPanelHeight);
         AnimateExpandedContent(true);
         if (_activeNotification is not null) UpdateNotificationPresentation();
-        if (_selectedTab == "controls") Uvix.Refresh();
+        if (_selectedTab == "controls") Uvix.Refresh(_dragActive);
         if (pin)
         {
             var handle = new WindowInteropHelper(this).Handle;
@@ -958,7 +958,7 @@ public partial class NotchWindow : Window
         if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
         _dragActive = true; _collapseTimer.Stop();
         DropHighlight.BeginAnimation(OpacityProperty, new DoubleAnimation(1, DurationFor(140)));
-        Expand(false); SetTab("files");
+        Expand(false); SetTab("controls"); Uvix.ShowDropChooser(true);
         e.Effects = DragDropEffects.Copy; e.Handled = true;
     }
     private void OnDragOver(object sender, DragEventArgs e) { e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; }
@@ -973,8 +973,8 @@ public partial class NotchWindow : Window
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths) return;
         _dragActive = false;
         DropHighlight.BeginAnimation(OpacityProperty, new DoubleAnimation(0, DurationFor(140)));
-        AddAndUpload(paths);
-        Expand(false); SetTab("files"); e.Handled = true;
+        // UVIX: файл брошен мимо кнопок — просто закрываем выбор.
+        Uvix.ShowDropChooser(false); e.Handled = true;
         if (!_pointerInside && !_pinned) _collapseTimer.Start();
     }
     private void OnAddFilesClick(object sender, RoutedEventArgs e)

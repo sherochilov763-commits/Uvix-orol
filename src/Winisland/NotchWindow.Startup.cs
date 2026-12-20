@@ -47,6 +47,13 @@ public partial class NotchWindow
             if (_uvix is not null) return _uvix;
             _uvix = new UvixPanel { Name = "Uvix" };
             _uvix.Launched += (_, _) => Collapse();
+            _uvix.ShelfRequested += (_, files) => { AddAndUpload(files); SetTab("files"); };
+            _uvix.DropDone += (_, _) =>
+            {
+                _dragActive = false;
+                DropHighlight.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, DurationFor(140)));
+                if (!_pointerInside && !_pinned) _collapseTimer.Start();
+            };
             ControlCenterHost.Content = _uvix; RegisterName("Uvix", _uvix);
             return _uvix;
         }

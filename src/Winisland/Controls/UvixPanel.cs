@@ -24,16 +24,24 @@ public sealed class UvixPanel : UserControl
         public string Izoh { get; set; } = "";
         public string Rang { get; set; } = "#F5A524";
         public List<string> Yollar { get; set; } = new();
+        public bool Fayl { get; set; }
     }
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     internal static string ConfigDirectory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "UVIX Orol");
-    internal static string ConfigPath => Path.Combine(ConfigDirectory, "ishlar.json");
+    internal static string ConfigPath => Path.Combine(ConfigDirectory, "ishlar-v2.json");
 
     private readonly UniformGrid _grid = new() { Columns = 4, Rows = 2 };
     private DateTime _loadedStamp;
 
     public event EventHandler? Launched;
+    public event EventHandler<string[]>? ShelfRequested;
+
+    private readonly DockPanel _normal = new() { LastChildFill = true };
+    private readonly StackPanel _chooser = new() { Visibility = Visibility.Collapsed };
+    private readonly UniformGrid _chooserGrid = new() { Rows = 1 };
+    private readonly TextBlock _chooserTitle = new() { Text = "Куда отправить?", Foreground = Brushes.White, FontSize = 15, FontWeight = FontWeights.Bold, Margin = new Thickness(6, 2, 0, 8) };
+    private bool _dropMode;
 
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 100, SmallChange = 1, LargeChange = 10, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
     private readonly TextBlock _volumeText = new() { Width = 40, Foreground = Brushes.White, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right };
@@ -44,11 +52,16 @@ public sealed class UvixPanel : UserControl
 
     public UvixPanel()
     {
-        var root = new DockPanel { LastChildFill = true };
         var sound = SoundRow();
         DockPanel.SetDock(sound, Dock.Bottom);
-        root.Children.Add(sound);
-        root.Children.Add(_grid);
+        _normal.Children.Add(sound);
+        _normal.Children.Add(_grid);
+        _chooser.Children.Add(_chooserTitle);
+        _chooser.Children.Add(_chooserGrid);
+        _chooser.Children.Add(new TextBlock { Text = "Отпустите файл на нужной кнопке", Foreground = new SolidColorBrush(Color.FromArgb(0x88, 0xFF, 0xFF, 0xFF)), FontSize = 11, Margin = new Thickness(6, 8, 0, 0) });
+        var root = new Grid();
+        root.Children.Add(_normal);
+        root.Children.Add(_chooser);
         Content = root;
         Margin = new Thickness(0, 6, 0, 0);
         Refresh();
@@ -136,8 +149,39 @@ public sealed class UvixPanel : UserControl
         if (refresh) ReadSound();
     }
 
-    public void Refresh()
+    // Режим «Куда отправить?»: показываются только кнопки, принимающие файлы.
+    public event EventHandler? DropDone;
+
+    public void ShowDropChooser(bool show)
     {
+        if (show == _dropMode) return;
+        _dropMode = show;
+        if (!show) DropDone?.Invoke(this, EventArgs.Empty);
+        if (show) BuildChooser();
+        _chooser.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        _normal.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void BuildChooser()
+    {
+        _chooserGrid.Children.Clear();
+        List<Ish> list;
+        try { list = Load(); } catch { list = Defaults(); }
+        foreach (var ish in list.Where(i => i.Fayl).Take(5))
+        {
+            var target = ish;
+            _chooserGrid.Children.Add(Tile(ish.Nomi, Resolve(ish) is null ? "Путь не указан" : "Отпустите здесь", ish.Rang,
+                files => { ShowDropChooser(false); if (files is { Length: > 0 }) Ishga(target, files); }, true, 84));
+        }
+        _chooserGrid.Children.Add(Tile("На полку", "Оставить на полке", "#7FB2FF",
+            files => { ShowDropChooser(false); if (files is { Length: > 0 }) ShelfRequested?.Invoke(this, files); }, true, 84));
+        _chooserGrid.Children.Add(Tile("Отмена", "", "#8E8E93", _ => ShowDropChooser(false), true, 84));
+        _chooserGrid.Columns = _chooserGrid.Children.Count;
+    }
+
+    public void Refresh(bool keepDropChooser = false)
+    {
+        if (!keepDropChooser && _dropMode) ShowDropChooser(false);
         ReadSound();
         try
         {
@@ -146,7 +190,7 @@ public sealed class UvixPanel : UserControl
             var ishlar = Load();
             _loadedStamp = File.Exists(ConfigPath) ? File.GetLastWriteTimeUtc(ConfigPath) : DateTime.MinValue;
             _grid.Children.Clear();
-            foreach (var ish in ishlar.Take(7)) _grid.Children.Add(Tile(ish.Nomi, Holat(ish), ish.Rang, files => Ishga(ish, files), true));
+            foreach (var ish in ishlar.Take(7)) _grid.Children.Add(Tile(ish.Nomi, Holat(ish), ish.Rang, files => Ishga(ish, files), ish.Fayl));
             _grid.Children.Add(Tile("Настроить", "Изменить список", "#8E8E93", _ => OpenConfig(), false));
         }
         catch (Exception ex)
@@ -212,21 +256,19 @@ public sealed class UvixPanel : UserControl
     {
         new() { Nomi = "Telegram файлы", Izoh = "Папка загрузок", Rang = "#7FB2FF",
             Yollar = { @"%USERPROFILE%\Downloads\Telegram Desktop" } },
-        new() { Nomi = "LAN Transfer", Izoh = "Перетащите файл сюда", Rang = "#4FD6D0",
+        new() { Nomi = "LAN Transfer", Izoh = "Перетащите файл сюда", Rang = "#4FD6D0", Fayl = true,
             Yollar = { @"%LOCALAPPDATA%\Programs\UVIX\UVIX.exe", @"%ProgramFiles%\UVIX\UVIX.exe", @"%ProgramFiles(x86)%\UVIX\UVIX.exe" } },
-        new() { Nomi = "Gigapixel", Izoh = "Перетащите картинку", Rang = "#F5A524",
+        new() { Nomi = "iPhone", Izoh = "LocalSend", Rang = "#5BD08A", Fayl = true,
+            Yollar = { @"%LOCALAPPDATA%\Programs\LocalSend\localsend_app.exe", @"%ProgramFiles%\LocalSend\localsend_app.exe", @"%LOCALAPPDATA%\LocalSend\localsend_app.exe" } },
+        new() { Nomi = "Gigapixel", Izoh = "Перетащите картинку", Rang = "#F5A524", Fayl = true,
             Yollar = { @"%ProgramFiles%\Topaz Labs LLC\Topaz Gigapixel AI\Topaz Gigapixel AI.exe", @"%ProgramFiles%\Topaz Labs LLC\Topaz Gigapixel\Topaz Gigapixel.exe" } },
-        new() { Nomi = "CorelDRAW", Izoh = "Перетащите файл", Rang = "#5BD08A",
-            Yollar = { @"%ProgramFiles%\Corel\CorelDRAW Graphics Suite 2022\Programs64\CorelDRW.exe" } },
-        new() { Nomi = "CapCut", Izoh = "Монтаж", Rang = "#C49BFF",
-            Yollar = { @"%LOCALAPPDATA%\CapCut\Apps\CapCut.exe" } },
-        new() { Nomi = "UVIX RIP Arxiv", Izoh = "Отчёт UV Onyx", Rang = "#FF9A85",
-            Yollar = { "" } },
-        new() { Nomi = "Заказы", Izoh = "Основная папка", Rang = "#AEAEB2",
-            Yollar = { @"D:\Zakazlar" } },
+        new() { Nomi = "Яндекс Музыка", Izoh = "music.yandex.ru", Rang = "#FFCC00",
+            Yollar = { "https://music.yandex.ru" } },
+        new() { Nomi = "YouTube", Izoh = "youtube.com", Rang = "#FF4E45",
+            Yollar = { "https://www.youtube.com" } },
     };
 
-    private static Border Tile(string title, string subtitle, string color, Action<string[]?> run, bool acceptsFiles)
+    private static Border Tile(string title, string subtitle, string color, Action<string[]?> run, bool acceptsFiles, double height = 58)
     {
         Brush accent;
         try { accent = (Brush)new BrushConverter().ConvertFromString(color)!; } catch { accent = Brushes.Orange; }
@@ -244,7 +286,7 @@ public sealed class UvixPanel : UserControl
         var tile = new Border
         {
             Child = stack, Background = idle, CornerRadius = new CornerRadius(14), Padding = new Thickness(12, 8, 10, 8),
-            Margin = new Thickness(4), Height = 58, Cursor = Cursors.Hand, AllowDrop = acceptsFiles, Focusable = true,
+            Margin = new Thickness(4), Height = height, Cursor = Cursors.Hand, AllowDrop = acceptsFiles, Focusable = true,
             ToolTip = acceptsFiles ? title + " — нажмите или перетащите файл" : title
         };
         AutomationPropertiesHelper(tile, title);
@@ -254,7 +296,7 @@ public sealed class UvixPanel : UserControl
         tile.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { e.Handled = true; run(null); } };
         if (acceptsFiles)
         {
-            tile.DragEnter += (_, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { tile.Background = drop; e.Effects = DragDropEffects.Copy; e.Handled = true; } };
+            tile.DragEnter += (_, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { tile.Background = drop; e.Effects = DragDropEffects.Copy; } };
             tile.DragOver += (_, e) => { if (e.Data.GetDataPresent(DataFormats.FileDrop)) { e.Effects = DragDropEffects.Copy; e.Handled = true; } };
             tile.DragLeave += (_, _) => tile.Background = idle;
             tile.Drop += (_, e) =>

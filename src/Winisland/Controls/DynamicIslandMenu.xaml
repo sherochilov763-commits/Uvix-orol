@@ -57,13 +57,13 @@
    <Button x:Name="FilesButton" Tag="files" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Полка файлов · Ctrl+2" AutomationProperties.Name="Полка файлов">
     <StackPanel><controls:NotchIcon Kind="Folder" Style="{StaticResource MenuGlyph}" Foreground="#64D2FF"/><TextBlock Text="Файлы" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="FocusButton" Tag="focus" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Таймер фокуса · Ctrl+3" AutomationProperties.Name="Таймер фокуса">
+   <Button x:Name="FocusButton" Visibility="Collapsed" Tag="focus" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Таймер фокуса · Ctrl+3" AutomationProperties.Name="Таймер фокуса">
     <StackPanel><controls:NotchIcon Kind="Timer" Style="{StaticResource MenuGlyph}" Foreground="{StaticResource FocusOrange}"/><TextBlock Text="Фокус" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="CalendarButton" Tag="calendar" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Календарь · Ctrl+4" AutomationProperties.Name="Календарь">
+   <Button x:Name="CalendarButton" Visibility="Collapsed" Tag="calendar" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Календарь · Ctrl+4" AutomationProperties.Name="Календарь">
     <StackPanel><controls:NotchIcon Kind="Calendar" Style="{StaticResource MenuGlyph}" Foreground="#FF6961"/><TextBlock Text="Календарь" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
-   <Button x:Name="ToolsButton" Tag="tools" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Заметки, напоминания, часы и секундомер · Ctrl+5" AutomationProperties.Name="Инструменты">
+   <Button x:Name="ToolsButton" Visibility="Collapsed" Tag="tools" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="Заметки, напоминания, часы и секундомер · Ctrl+5" AutomationProperties.Name="Инструменты">
     <StackPanel><controls:NotchIcon Kind="Grid" Style="{StaticResource MenuGlyph}" Foreground="#FFD60A"/><TextBlock Text="Инструменты" Style="{StaticResource MenuCaption}"/></StackPanel>
    </Button>
    <Button x:Name="ControlsButton" Tag="controls" Style="{StaticResource ActivityButton}" Click="OnActivityClick" ToolTip="UVIX задачи · Ctrl+6" AutomationProperties.Name="UVIX задачи">

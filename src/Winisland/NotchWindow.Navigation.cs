@@ -42,6 +42,7 @@ public partial class NotchWindow
     private void SetTab(string tab)
     {
         if (_changingTab || MusicPanel is null || OrganizerHost is null) return;
+        if (tab is "focus" or "calendar" or "tools") tab = "controls"; // UVIX: таймер и календарь скрыты
         if (tab is not ("music" or "files" or "focus" or "calendar" or "tools" or "controls" or "updates")) tab = "music";
         var menuWasOpen = _islandMenuOpen;
         if (_islandMenuOpen) ResetIslandMenu();
@@ -63,7 +64,7 @@ public partial class NotchWindow
             ToolsTab.IsChecked = tab == "tools";
             ControlCenterTab.IsChecked = tab == "controls";
             UpdateTab.IsChecked = tab == "updates";
-            if (tab == "controls") { if (_expanded) Uvix.Refresh(); }
+            if (tab == "controls") { if (_expanded) Uvix.Refresh(_dragActive); }
             else { _controlCenter?.SetActive(false); _controlCenter?.CancelAdjustment(); }
             if (tab == "calendar") Organizer.ShowCalendar();
             else if (tab == "tools") Organizer.ShowTools();
@@ -232,8 +233,7 @@ public partial class NotchWindow
         if (!_pinned || Keyboard.Modifiers != ModifierKeys.Control) return;
         var tab = e.Key switch
         {
-            Key.D1 or Key.NumPad1 => "music", Key.D2 or Key.NumPad2 => "files", Key.D3 or Key.NumPad3 => "focus",
-            Key.D4 or Key.NumPad4 => "calendar", Key.D5 or Key.NumPad5 => "tools",
+            Key.D1 or Key.NumPad1 => "music", Key.D2 or Key.NumPad2 => "files", Key.D3 or Key.NumPad3 => "controls",
             Key.D6 or Key.NumPad6 => "controls", Key.D7 or Key.NumPad7 when _updates is not null => "updates", _ => null
         };
         if (tab is null) return;

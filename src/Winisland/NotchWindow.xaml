@@ -124,10 +124,10 @@
       <RadioButton x:Name="FilesTab" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnFilesTab" ToolTip="Полка файлов · Ctrl+2" AutomationProperties.Name="Полка файлов" Margin="2,0">
        <controls:NotchIcon Kind="Folder" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
-      <RadioButton x:Name="FocusTab" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnFocusTab" ToolTip="Таймер фокуса · Ctrl+3" AutomationProperties.Name="Таймер фокуса">
+      <RadioButton x:Name="FocusTab" Visibility="Collapsed" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnFocusTab" ToolTip="Таймер фокуса · Ctrl+3" AutomationProperties.Name="Таймер фокуса">
        <controls:NotchIcon Kind="Timer" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
-      <RadioButton x:Name="CalendarTab" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnCalendarTab" ToolTip="Календарь · Ctrl+4" AutomationProperties.Name="Календарь" Margin="2,0,0,0">
+      <RadioButton x:Name="CalendarTab" Visibility="Collapsed" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnCalendarTab" ToolTip="Календарь · Ctrl+4" AutomationProperties.Name="Календарь" Margin="2,0,0,0">
        <controls:NotchIcon Kind="Calendar" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
       <RadioButton x:Name="UpdateTab" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnUpdateTab" ToolTip="Обновление · Ctrl+7" AutomationProperties.Name="Обновление" Margin="2,0,0,0" Visibility="Collapsed">
@@ -139,7 +139,7 @@
      </StackPanel>
      <Border x:Name="HeaderCameraSpace" Grid.Column="1" Width="{x:Static controls:NotchMetrics.DefaultCameraWidth}" Background="Black"/>
      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-      <RadioButton x:Name="ToolsTab" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnToolsTab" ToolTip="Заметки, напоминания, часы и секундомер · Ctrl+5" AutomationProperties.Name="Инструменты" Margin="0,0,4,0">
+      <RadioButton x:Name="ToolsTab" Visibility="Collapsed" GroupName="Activity" Style="{StaticResource NotchTab}" Checked="OnToolsTab" ToolTip="Заметки, напоминания, часы и секундомер · Ctrl+5" AutomationProperties.Name="Инструменты" Margin="0,0,4,0">
        <controls:NotchIcon Kind="Grid" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
       <StackPanel x:Name="DeviceHeaderStatus" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" Margin="0,0,4,0" Background="Transparent" AutomationProperties.LiveSetting="Polite">
